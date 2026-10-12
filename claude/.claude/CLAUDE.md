@@ -19,24 +19,23 @@ Rules:
 ## Git
 
 - commit only when asked or when delegating to agents
-- agents MUST commit with `--no-gpg-sign`
+- agents commit with `--no-gpg-sign`
 
 ## Workflow
 
-- implement changes directly; don't use sub-agents/Task for simple operations like renames, file moves, or single-file edits; only use Task for genuinely complex parallel exploration or research
+- implement changes directly; use the Agent tool only for genuinely complex parallel exploration or research, not for straightforward implementation, renames, file moves, or single-file edits
 - when redirected or interrupted, immediately stop the current approach and follow the new direction; don't explain or defend the previous approach
 - focus on one goal per session; don't drift into unrelated improvements
-- use Task agents for research and exploration, not for straightforward implementation
 
 ## Scope
 
-- NEVER modify anything outside the scope of what was asked
+- change only what was asked for
 - don't introduce unrelated changes, touch unrelated configs, or change defaults not mentioned
-- if something related should change, ask first
+- if something related should change, mention it in the final reply; don't make the change
 
 ## Config locations
 
-- MCP server configs go in `.claude.json` (project) or `$HOME/.claude.json` (global, defaults to `~/.claude.json`), not `settings.json`
+- MCP server configs go in `.mcp.json` at the project root (project) or `.claude.json` in `$CLAUDE_CONFIG_DIR`, else `$HOME` (user), not `settings.json`
 - `settings.json` is for permissions, hooks, and behavior settings
 
 ## Code quality
