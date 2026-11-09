@@ -26,10 +26,17 @@ function __bobthefish_jj___bobthefish_git_project_dir -S -a real_pwd -d 'Print t
         and [ (__bobthefish_ignore_vcs_dir $real_pwd) ]
         and return
 
-        set -l jj_root (command jj root --ignore-working-copy 2>/dev/null)
-        if [ -n "$jj_root" ]
-            echo $jj_root
-            return
+        # walk up in-process instead of spawning `jj root` on every prompt
+        # a nearer .git (e.g. a submodule) wins over an outer jj repo
+        set -l dir $real_pwd
+        while true
+            if [ -d "$dir/.jj" ]
+                echo $dir
+                return
+            end
+            [ -e "$dir/.git" ]; and break
+            [ "$dir" = / ]; and break
+            set dir (path dirname -- $dir)
         end
     end
 
@@ -45,16 +52,15 @@ function __bobthefish_jj___bobthefish_prompt_git -S -a git_root_dir -a real_pwd 
 end
 
 function __bobthefish_prompt_jj -S -a jj_root_dir -a real_pwd -d 'Display the actual jj state'
-    # snapshots the working copy so the dirty flag is current
-    set -l info (command jj log --no-graph --color never -r @ \
-        -T 'change_id.shortest(8).prefix() ++ " " ++ change_id.shortest(8).rest() ++ " " ++ if(conflict, "c") ++ if(!empty, "d")' 2>/dev/null)
+    # single call for @ and the nearest bookmarks at or below it, snapshots the working copy so the dirty flag is current
+    set -l out (command jj log --no-graph --color never -r '@ | heads(::@ & bookmarks())' \
+        -T 'if(current_working_copy, "w " ++ change_id.shortest(8).prefix() ++ " " ++ change_id.shortest(8).rest() ++ " " ++ if(conflict, "c") ++ if(!empty, "d") ++ "\n") ++ if(local_bookmarks, "b " ++ local_bookmarks.map(|b| b.name()).join(" ") ++ "\n")' 2>/dev/null)
     or return
-    set -l info (string split ' ' -- $info)
 
-    # nearest bookmark at or below @
-    set -l bookmarks (command jj log --no-graph --color never --ignore-working-copy \
-        -r 'heads(::@ & bookmarks())' -T 'local_bookmarks.map(|b| b.name()).join(" ") ++ " "' 2>/dev/null \
-        | string trim)
+    set -l info (string split ' ' -- (string replace -rf '^w ' '' -- $out))
+    [ -n "$info[1]" ]
+    or return
+    set -l bookmarks (string join ' ' -- (string replace -rf '^b ' '' -- $out))
 
     set -l dirty ''
     string match -q '*d*' -- $info[3]
