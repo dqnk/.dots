@@ -29,6 +29,8 @@ set WLR_NO_HARDWARE_CURSORS 1
 set NODE_OPTIONS --max_old_space_size=8192
 set SSH_AUTH_SOCK $XDG_RUNTIME_DIR/gcr/ssh
 set -g theme_display_git_default_branch yes
+# bobthefish shows the venv segment, skip activate.fish's prompt prefix
+set -gx VIRTUAL_ENV_DISABLE_PROMPT 1
 #set -g theme_color_scheme nord
 set --export BUN_INSTALL "$HOME/.bun"
 set --export PATH $BUN_INSTALL/bin $PATH
