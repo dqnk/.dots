@@ -284,3 +284,10 @@ tmpfs /home/<user>/Downloads    tmpfs  rw,noexec,nodev,nosuid,uid=<user>,gid=<us
   }
 }
 ```
+
+For sandboxes:
+
+```
+rsync -aL ~/.dots/sandbox-vm/.config/sandbox-vm/ ~/.config/sandbox-vm/
+rsync -aL ~/.dots/agent-sandbox/.config/agent-sandbox/ ~/.config/agent-sandbox/
+```
